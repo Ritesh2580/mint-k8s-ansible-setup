@@ -1,16 +1,14 @@
----
-- name: Kubernetes Setup Playbook
-  hosts: all
-  become: yes
-  tasks:
-    - name: Include Kube Dependencies Playbook
-      ansible.builtin.import_playbook: kube-dependencies.yml
+- name: Run common tasks on all nodes
+  ansible.builtin.include_tasks: kube-dependencies.yaml
 
-    - name: Include Master Node Setup Playbook
-      ansible.builtin.import_playbook: master.yml
+- name: Run master-only tasks
+  ansible.builtin.include_tasks: master.yaml
+  when: inventory_hostname in groups['master']
 
-    - name: Include Worker Nodes Setup Playbook
-      ansible.builtin.import_playbook: workers.yml
+- name: Run worker-only tasks
+  ansible.builtin.include_tasks: worker.yaml
+  when: inventory_hostname in groups['workers']
 
-    - name: Include istio setup Playbook
-      ansible.builtin.import_playbook: istiosetup.yml
+- name: Run master-only tasks
+  ansible.builtin.include_tasks: istiosetup.yaml
+  when: inventory_hostname in groups['master']

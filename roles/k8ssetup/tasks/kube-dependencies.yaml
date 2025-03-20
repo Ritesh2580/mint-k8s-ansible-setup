@@ -1,8 +1,8 @@
-- name: Get server OS details
-  hosts: all
-  gather_facts: yes
-  become: yes
-  tasks:
+# - name: Get server OS details
+#   hosts: all
+#   gather_facts: yes
+#   become: yes
+#   tasks:
     - name: Run uname command
       ansible.builtin.command: uname -a
       register: uname_output
@@ -155,11 +155,11 @@
     - name: reboot and wait for reboot to complete
       reboot:
 
-- hosts: master
-  become: yes
-  tasks:
-    - name: install Kubectl
-      apt:
-        name: kubectl=1.29.*
-        state: present
-        force: yes # allow downgrades
+# - hosts: master
+#   become: yes
+#   tasks:
+#     - name: install Kubectl
+#       apt:
+#         name: kubectl=1.29.*
+#         state: present
+#         force: yes # allow downgrades

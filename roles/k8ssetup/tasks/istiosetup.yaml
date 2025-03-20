@@ -1,8 +1,8 @@
 ---
-- name: Install Istio
-  hosts: master
-  become: yes
-  tasks:
+# - name: Install Istio
+#   hosts: master
+#   become: yes
+#   tasks:
 
     - name: Download and install Istio
       ansible.builtin.shell: |
