@@ -1,0 +1,16 @@
+---
+- name: Kubernetes Setup Playbook
+  hosts: all
+  become: yes
+  tasks:
+    - name: Include Kube Dependencies Playbook
+      ansible.builtin.import_playbook: kube-dependencies.yml
+
+    - name: Include Master Node Setup Playbook
+      ansible.builtin.import_playbook: master.yml
+
+    - name: Include Worker Nodes Setup Playbook
+      ansible.builtin.import_playbook: workers.yml
+
+    - name: Include istio setup Playbook
+      ansible.builtin.import_playbook: istiosetup.yml
