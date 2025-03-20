@@ -1,14 +1,18 @@
 - name: Run common tasks on all nodes
   ansible.builtin.include_tasks: kube-dependencies.yaml
+  tags: master, workers
 
 - name: Run master-only tasks
   ansible.builtin.include_tasks: master.yaml
   when: inventory_hostname in groups['master']
+  tags: master
 
 - name: Run worker-only tasks
   ansible.builtin.include_tasks: worker.yaml
   when: inventory_hostname in groups['workers']
+  tags: workers
 
 - name: Run master-only tasks
   ansible.builtin.include_tasks: istiosetup.yaml
   when: inventory_hostname in groups['master']
+  tags: master
