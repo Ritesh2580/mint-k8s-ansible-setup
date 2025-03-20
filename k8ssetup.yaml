@@ -1,7 +1,20 @@
 ---
-- name: k8ssetup
-  hosts: all
-  become: yes
+# - name: k8ssetup
+#   hosts: all
+#   become: yes
+#   roles:
+#     - k8ssetup
+- name: Run Kubernetes setup on all nodes
+  hosts: all_nodes
   roles:
-    - k8ssetup
+    - { role: k8ssetup, tags: "all" }
 
+- name: Run Kubernetes setup on master only
+  hosts: master
+  roles:
+    - { role: k8ssetup, tags: "master" }
+
+- name: Run Kubernetes setup on worker only
+  hosts: workers
+  roles:
+    - { role: k8ssetup, tags: "worker" }
