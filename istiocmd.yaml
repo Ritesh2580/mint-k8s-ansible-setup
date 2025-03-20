@@ -1,0 +1,43 @@
+---
+- name: Install Istio
+  hosts: master
+  become: yes
+  tasks:
+
+    - name: Download and install Istio
+      ansible.builtin.shell: |
+        curl -L https://istio.io/downloadIstio | sh -
+      args:
+        chdir: /tmp
+      register: istio_download
+      changed_when: "'Istio' in istio_download.stdout"
+
+    - name: Find Istio directory
+      ansible.builtin.shell: "ls -d /tmp/istio-* | head -n 1"
+      register: istio_dir
+      changed_when: false
+
+    - name: Add Istioctl to PATH
+      ansible.builtin.shell: |
+        echo 'export PATH={{ istio_dir.stdout }}/bin:$PATH' >> ~/.bashrc
+        export PATH={{ istio_dir.stdout }}/bin:$PATH
+      args:
+        executable: /bin/bash
+
+    - name: Set KUBECONFIG environment variable
+      ansible.builtin.shell: |
+        export KUBECONFIG=/etc/kubernetes/admin.conf
+        echo "KUBECONFIG=/etc/kubernetes/admin.conf" >> ~/.bashrc
+      args:
+        executable: /bin/bash
+
+    - name: Install Istio with default profile
+      ansible.builtin.shell: |
+        export KUBECONFIG=/etc/kubernetes/admin.conf
+        {{ istio_dir.stdout }}/bin/istioctl install --set profile=default \
+          --set values.gateways.istio-ingressgateway.enabled=true \
+          --set values.gateways.istio-ingressgateway.type=NodePort \
+          --set values.gateways.istio-egressgateway.enabled=true --skip-confirmation
+      args:
+        executable: /bin/bash
+
