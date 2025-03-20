@@ -1,0 +1,38 @@
+---
+- name: Fetch Istio Ingress IP and Configure HAProxy
+  hosts: master
+  gather_facts: no
+  tasks:
+    - name: Get Istio Ingress Node IP and NodePort
+      shell: |
+        kubectl get pod -n istio-system -l app=istio-ingressgateway -o jsonpath="{.items[0].spec.nodeName}" | xargs -I {} sh -c '
+        echo -n "Node IP: " && kubectl get node {} -o jsonpath="{.status.addresses[?(@.type==\"InternalIP\")].address}"
+        echo -n ", NodePort: " && kubectl get svc -n istio-system istio-ingressgateway -o jsonpath="{.spec.ports[?(@.port==80)].nodePort}"'
+      register: istio_ingress_info
+      delegate_to: "{{ groups['master'][0] }}"  # Runs only on the first master node
+
+    - name: Parse Node IP and NodePort
+      set_fact:
+        istio_ingress_ip: "{{ istio_ingress_info.stdout | regex_search('Node IP: ([0-9.]+)', '\\1') | first }}"
+        istio_ingress_port: "{{ istio_ingress_info.stdout | regex_search('NodePort: ([0-9]+)', '\\1') | first }}"
+      run_once: true
+      delegate_to: localhost
+
+    - name: Store Istio Ingress IP and Port in localhost hostvars
+      add_host:
+        name: localhost
+        istio_ingress_ip: "{{ istio_ingress_ip }}"
+        istio_ingress_port: "{{ istio_ingress_port }}"
+
+    - debug:
+        msg: "Istio Ingress IP: {{ hostvars['localhost']['istio_ingress_ip'] }}, Port: {{ hostvars['localhost']['istio_ingress_port'] }}"
+
+- name: Setup HAProxy on EC2
+  hosts: localhost
+  become: yes
+  roles:
+    - haproxy
+  vars:
+    istio_ingress_ip: "{{ hostvars['localhost']['istio_ingress_ip'] | default('') }}"
+    istio_ingress_port: "{{ hostvars['localhost']['istio_ingress_port'] | default('') }}"
+
