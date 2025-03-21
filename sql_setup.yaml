@@ -3,14 +3,14 @@
   hosts: mysql_servers
   become: yes
   vars:
-    mysql_root_passwd: "your_root_password"
-    mysql_version: "5.7"  # Adjust version as needed
+    mysql_root_passwd: "Automation@1234"
+    mysql_version: "8.0.41-0"  # Adjust version as needed
     mysql_rm_anon_user: "y"
     mysql_disallow_root_remote_login: "n"
     mysql_rm_test_db: "y"
     mysql_bind_address: "0.0.0.0"
-    mysql_remote_user: "remote_user"
-    mysql_remote_passwd: "remote_password"
+    mysql_remote_user: "mintuser"
+    mysql_remote_passwd: "Automation@1234"
     mysql_remote_host: "%"
   
   tasks:
