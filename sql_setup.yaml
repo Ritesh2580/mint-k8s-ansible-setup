@@ -20,10 +20,13 @@
     #       # - python-mysqldb
     #       - expect
     #     state: present
-    - name: Install debconf-utils for pre-configuring MySQL
-      apt:
-        name: debconf-utils
-        state: present
+    - name: Add MySQL APT repository
+      shell: |
+        wget https://dev.mysql.com/get/mysql-apt-config_0.8.29-1_all.deb -O /tmp/mysql-apt-config.deb
+        DEBIAN_FRONTEND=noninteractive dpkg -i /tmp/mysql-apt-config.deb
+        apt update
+      args:
+        creates: /etc/apt/sources.list.d/mysql.list
 
 
     - name: Set root password
