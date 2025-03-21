@@ -20,6 +20,11 @@
     #       # - python-mysqldb
     #       - expect
     #     state: present
+    - name: Install debconf-utils for pre-configuring MySQL
+      apt:
+        name: debconf-utils
+        state: present
+
 
     - name: Set root password
       debconf:
