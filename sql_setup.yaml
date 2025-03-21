@@ -14,12 +14,12 @@
     mysql_remote_host: "%"
   
   tasks:
-    - name: Install dependencies
-      apt:
-        name: 
-          # - python-mysqldb
-          - expect
-        state: present
+    # - name: Install dependencies
+    #   apt:
+    #     name: 
+    #       # - python-mysqldb
+    #       - expect
+    #     state: present
 
     - name: Set root password
       debconf:
