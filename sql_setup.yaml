@@ -1,0 +1,75 @@
+---
+- name: Install MySQL and configure for remote access
+  hosts: mysql_servers
+  become: yes
+  vars:
+    mysql_root_passwd: "your_root_password"
+    mysql_version: "5.7"  # Adjust version as needed
+    mysql_rm_anon_user: "y"
+    mysql_disallow_root_remote_login: "n"
+    mysql_rm_test_db: "y"
+    mysql_bind_address: "0.0.0.0"
+    mysql_remote_user: "remote_user"
+    mysql_remote_passwd: "remote_password"
+    mysql_remote_host: "%"
+  
+  tasks:
+    - name: Install dependencies
+      apt:
+        name: 
+          - python-mysqldb
+          - expect
+        state: present
+
+    - name: Set root password
+      debconf:
+        name: mysql-server
+        question: "{{ item }}"
+        vtype: 'password'
+        value: "{{ mysql_root_passwd }}"
+      with_items:
+        - mysql-server/root_password
+        - mysql-server/root_password_again
+
+    - name: Install MySQL
+      apt:
+        name: "mysql-server-{{ mysql_version }}"
+        state: present
+
+    - name: Configure MySQL to allow remote connections
+      lineinfile:
+        path: /etc/mysql/mysql.conf.d/mysqld.cnf
+        regexp: '^bind-address'
+        line: "bind-address = {{ mysql_bind_address }}"
+      notify: Restart MySQL
+
+    - name: Generate mysql_secure_installation.sh
+      template:
+        src: mysql_secure.sh.j2
+        dest: /tmp/mysql_secure.sh
+        mode: 0755
+
+    - name: Run mysql_secure_installation
+      shell: /tmp/mysql_secure.sh
+
+    - name: Create remote user and grant privileges
+      mysql_user:
+        name: "{{ mysql_remote_user }}"
+        password: "{{ mysql_remote_passwd }}"
+        host: "{{ mysql_remote_host }}"
+        priv: '*.*:ALL,GRANT'
+        state: present
+      become: yes
+
+    - name: Allow MySQL port in UFW (if enabled)
+      ufw:
+        rule: allow
+        port: 3306
+        proto: tcp
+      when: ansible_os_family == "Debian"
+
+  handlers:
+    - name: Restart MySQL
+      service:
+        name: mysql
+        state: restarted
