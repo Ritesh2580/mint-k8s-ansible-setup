@@ -61,12 +61,22 @@
         line: "bind-address = {{ mysql_bind_address }}"
       notify: Restart MySQL
 
-    - name: Grant remote access to MySQL
+    # - name: Grant remote access to MySQL
+    #   mysql_user:
+    #     name: "{{ mysql_remote_user }}"
+    #     password: "{{ mysql_remote_passwd }}"
+    #     host: "{{ mysql_remote_host }}"
+    #     priv: '*.*:ALL,GRANT'
+    #     state: present
+
+    - name: Set MySQL root password
       mysql_user:
-        name: "{{ mysql_remote_user }}"
-        password: "{{ mysql_remote_passwd }}"
+        name: root
+        password: "{{ mysql_root_passwd }}"
+        login_user: root
+        login_password: "{{ mysql_root_passwd }}"
+        login_unix_socket: /var/run/mysqld/mysqld.sock
         host: "{{ mysql_remote_host }}"
-        priv: '*.*:ALL,GRANT'
         state: present
 
     # - name: Generate mysql_secure_installation.sh
