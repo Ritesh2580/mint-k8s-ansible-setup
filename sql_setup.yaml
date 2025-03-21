@@ -14,12 +14,17 @@
     mysql_remote_host: "%"
   
   tasks:
-    # - name: Install dependencies
-    #   apt:
-    #     name: 
-    #       # - python-mysqldb
-    #       - expect
-    #     state: present
+    - name: Install dependencies
+      apt:
+        name:
+          - python3-pymysql  # Required for MySQL management in Python 3
+          - python3-mysql.connector  # Alternative MySQL library
+          - expect
+          - wget
+          - gnupg  # Required for mysql_secure_installation automation
+        state: present
+        update_cache: yes
+
     - name: Add MySQL APT repository
       shell: |
         wget https://dev.mysql.com/get/mysql-apt-config_0.8.29-1_all.deb -O /tmp/mysql-apt-config.deb
@@ -27,17 +32,6 @@
         apt update
       args:
         creates: /etc/apt/sources.list.d/mysql.list
-
-
-    # - name: Set root password
-    #   debconf:
-    #     name: mysql-server
-    #     question: "{{ item }}"
-    #     vtype: 'password'
-    #     value: "{{ mysql_root_passwd }}"
-    #   with_items:
-    #     - mysql-server/root_password
-    #     - mysql-server/root_password_again
 
     - name: Install MySQL 8 latest version
       apt:
@@ -57,6 +51,8 @@
         login_unix_socket: /var/run/mysqld/mysqld.sock
         host_all: yes
         state: present
+      environment:
+        PYTHONPATH: /usr/lib/python3/dist-packages
 
     - name: Configure MySQL to allow remote connections
       lineinfile:
