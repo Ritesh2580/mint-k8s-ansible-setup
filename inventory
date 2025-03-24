@@ -9,3 +9,6 @@ localhost ansible_connection=local
 
 [mysql_servers]
 10.0.156.239 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+
+[kafka_servers]
+10.0.148.58 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
