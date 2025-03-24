@@ -25,7 +25,7 @@
         istio_ingress_port: "{{ istio_ingress_port }}"
 
     - debug:
-        msg: "Istio Ingress IP: {{ hostvars['lb']['istio_ingress_ip'] }}, Port: {{ hostvars['lb']['istio_ingress_port'] }}"
+        msg: "Istio Ingress IP: {{ hostvars['localhost']['istio_ingress_ip'] }}, Port: {{ hostvars['localhost']['istio_ingress_port'] }}"
 
 - name: Setup HAProxy on EC2
   hosts: lb
