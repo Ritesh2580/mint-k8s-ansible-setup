@@ -1,0 +1,57 @@
+---
+- name: Install Java (Ubuntu)
+  ansible.builtin.apt:
+    name: openjdk-17-jdk
+    state: present
+    update_cache: yes
+
+- name: Create Kafka user
+  ansible.builtin.user:
+    name: kafka
+    shell: /bin/bash
+    home: /opt/kafka
+
+- name: Download ZooKeeper
+  ansible.builtin.get_url:
+    url: "https://dlcdn.apache.org/zookeeper/zookeeper-{{ zookeeper_version }}/apache-zookeeper-{{ zookeeper_version }}-bin.tar.gz"
+    dest: "/opt/zookeeper.tar.gz"
+    mode: '0644'
+
+- name: Extract ZooKeeper
+  ansible.builtin.unarchive:
+    src: "/opt/zookeeper.tar.gz"
+    dest: "/opt/"
+    remote_src: yes
+
+- name: Set ownership of ZooKeeper directory
+  ansible.builtin.file:
+    path: "{{ zookeeper_install_dir }}"
+    owner: kafka
+    group: kafka
+    mode: '0755'
+    recurse: yes
+
+- name: Configure ZooKeeper
+  ansible.builtin.template:
+    src: "zoo.cfg.j2"
+    dest: "{{ zookeeper_install_dir }}/conf/zoo.cfg"
+    owner: kafka
+    group: kafka
+    mode: '0644'
+
+- name: Create ZooKeeper systemd service
+  ansible.builtin.template:
+    src: "zookeeper.service.j2"
+    dest: /etc/systemd/system/zookeeper.service
+    mode: '0644'
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: yes
+
+- name: Enable and start ZooKeeper
+  ansible.builtin.systemd:
+    name: zookeeper
+    enabled: yes
+    state: started
+

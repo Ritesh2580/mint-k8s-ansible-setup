@@ -1,0 +1,8 @@
+---
+- name: Setup ZooKeeper
+  hosts: kafka_servers
+  become: yes
+  roles:
+    - zookeeper
+    - kafka
+

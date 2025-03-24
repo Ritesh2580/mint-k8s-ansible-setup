@@ -1,0 +1,36 @@
+---
+# tasks file for kafka
+- name: Install Java (Ubuntu)
+  ansible.builtin.apt:
+    name: openjdk-11-jdk
+    state: present
+    update_cache: yes
+
+- name: Download Kafka
+  get_url:
+    #url: "https://dlcdn.apache.org/kafka/4.0.0/kafka-4.0.0-src.tgz"
+    url: "https://dlcdn.apache.org/kafka/4.0.0/kafka_2.13-4.0.0.tgz"
+    dest: "/opt/kafka.tgz"
+
+- name: Extract Kafka
+  ansible.builtin.unarchive:
+    src: "/opt/kafka.tgz"
+    dest: "/opt/"
+    remote_src: yes
+
+- name: Ensure Kafka config directory exists
+  ansible.builtin.file:
+    path: "/opt/kafka_2.13-4.0.0/config"
+    state: directory
+    mode: '0755'
+
+- name: Configure Kafka
+  ansible.builtin.template:
+    src: "server.properties.j2"
+    dest: "/opt/kafka_2.13-4.0.0/config/server.properties"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Start Kafka
+  ansible.builtin.shell: "/opt/kafka_2.13-4.0.0/bin/kafka-server-start.sh -daemon /opt/kafka_2.13-4.0.0/config/server.properties"

@@ -1,0 +1,5 @@
+---
+# defaults file for kafka
+zookeeper_version: "3.9.3"
+zookeeper_install_dir: "/opt/apache-zookeeper-{{ zookeeper_version }}-bin"
+
