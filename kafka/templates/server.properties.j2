@@ -1,0 +1,5 @@
+broker.id={{ ansible_host.split('.')[-1] }}
+listeners=PLAINTEXT://{{ ansible_host }}:9092
+log.dirs=/var/lib/kafka-logs
+zookeeper.connect={{ groups['kafka_servers'][0] }}:2181
+

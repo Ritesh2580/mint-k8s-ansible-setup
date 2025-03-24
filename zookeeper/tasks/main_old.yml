@@ -1,0 +1,31 @@
+---
+# tasks file for kafka
+- name: Install Java (Ubuntu)
+  ansible.builtin.apt:
+    name: openjdk-11-jdk
+    state: present
+    update_cache: yes
+
+- name: Download ZooKeeper
+  get_url:
+    url: "https://dlcdn.apache.org/zookeeper/zookeeper-3.9.3/apache-zookeeper-3.9.3-bin.tar.gz"
+    dest: "/opt/zookeeper.tar.gz"
+    mode: '0644'
+
+- name: Extract ZooKeeper
+  ansible.builtin.unarchive:
+    src: "/opt/zookeeper.tar.gz"
+    dest: "/opt/"
+    remote_src: yes
+
+- name: Create ZooKeeper Config
+  ansible.builtin.template:
+    src: "zookeeper.properties.j2"
+    dest: "/opt/apache-zookeeper-3.9.3-bin/conf/zoo.cfg"
+
+- name: Start ZooKeeper
+  ansible.builtin.shell: "/opt/apache-zookeeper-3.9.3-bin/bin/zkServer.sh start"
+  register: zookeeper_status
+  changed_when: "'already running' not in zookeeper_status.stdout"
+  ignore_errors: yes
+
