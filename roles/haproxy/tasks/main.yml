@@ -4,6 +4,21 @@
     name: haproxy
     state: present
 
+- name: Generate a private key
+  community.crypto.openssl_privatekey:
+    path: /etc/haproxy/certificate.key
+
+- name: Generate a self-signed certificate
+  community.crypto.x509_certificate:
+    path: /etc/haproxy/certificate.crt
+    privatekey_path: /etc/haproxy/certificate.key
+    provider: selfsigned
+
+- name: Create a combined SSL file for HAProxy
+  shell: cat /etc/haproxy/certificate.key /etc/haproxy/certificate.crt > /etc/haproxy/haproxy.pem
+  args:
+    creates: /etc/haproxy/haproxy.pem
+
 - name: Deploy HAProxy Configuration
   template:
     src: haproxy.cfg.j2
