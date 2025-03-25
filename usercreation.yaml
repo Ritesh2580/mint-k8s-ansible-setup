@@ -1,0 +1,61 @@
+---
+- name: Create users, add to groups, set SSH keys, and enable MFA
+  hosts: kafka_servers
+  become: yes
+  vars:
+    users:
+      - name: ram
+        groups: sudo
+        ssh_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDLUfDE5ynYxd3/sy8XNCHFQ6cwqVYsRlZwKSNzCxUReuT52B4WfD8mAk9Aj94nZAfxEe65zMoFA1We8FZejR4rTfEwinC5WHFngN04NCZwrEc5Tb5U6cBIC0hzaV5QKqvtjIj3dAMfWb6utUbsfOHw4bYc/QT/ovd2tElCMqAEEN+yf9oQQug58hvJtXdc2Lk5OxgJN86Lt2hyoBHsCa5/DuMzLCuaXo5X7usO83wjF+hmh2cAQ9SZHjnK5TFeKbHkvYWE7dwht1B1Z6HV7omndAwAlgrUJ1ApOficHXWd9SlTdnSuQT4+num0qOxd80obEUWUhLorKCH6TlUDFN/lDHoZtYY7FygKcOBDzglwpYtjSNFH4QB8YtyZqaWlhS7PDlyUdRJySo/ikb0JDMRwVaT0yr0qm2WippLYrDtbb3yALmUU2DJME6NIckJV1tyEu5/X2vZpEdttfIjuPCj3Q9GddxmByG4EumPZ0go5Im7Y/wb7GwwmHYoDNwS6HOq7Am6QAXcEL8Dj1n08G3oCRFkzaYd8euqvx714ATwZC1rouOyBB74JNtBb6pD8w4WX0Ic7kasyXldJiWRS6Qxr1xtkPFzsa7gE/L3TV/REfeJB2xepYOyWFCBy2ox9Id+jpoZ1q0TX1ai7WCw0q5HY1EovDV/Lf5/YWs/G1vQoYw== maheswara.bachu@TM-maheswaraB"
+      - name: raj
+        groups: developers
+        ssh_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDH7ijRx8c/qHCGwWqogRaIo93+hmetG1VwJK3cc/rQqjNeBovLx8WXY3QTEZn92cvzqjdk5zaATq7pvC4zY8hZ/pLmUjr6bvg9Iuy8kQ9F0c/LjX9N/GeDvuiRhaAS6FxuprSk34JrlNTecNyvBmdr4OzOqbbDiNkd7SVaB4PdqXNZxZP4T9Ouj4Besqi2ShbVBGZSaL1eghRHCCnxd+b5fLaNSRmr66UT+N72XFPPGnCbDL6yWS2tK/3RXhBDBU2JDlwjMHcQqLfNzVF6ylYSw92axA9DM8vkrAjjQbforY3Gj22hOnSczJOB2DA/QtPuzlNQu0gk0L33QXp4g22+KeSWoQTGIDNfEURjxxxoQpi2qLh4ncezvBfxihSU0WSrZPN9xkKvq0F3iR8GKk3+n9krXnPqS3K5cK2RvyQI69CZUdwvYLUyDnMIHguAGTh1KMGr58AhREe2JBMjKVkS+zSWq2xvJ9FgmM86VdHrcOKhxW8QPw6m8REwBU8FihZWsjrHV1kjX/v+5Gprj/9kMlF2DGurMGiYh8q65KOZpahECA0PDq5xSgJ98/OYmiDRQbMRQvvhUVGakii62J2Is7lroddNQIRsLHhSN3HKNjIQCEG35dIP1qK/JD78MolQUnFL0PDl04nRCFYltmrDeXUyQ3m20XViMyq039Im/Q== maheswara.bachu@TM-maheswaraB"
+
+  tasks:
+
+    - name: Ensure required packages for MFA are installed
+      package:
+        name: libpam-google-authenticator
+        state: present
+
+    - name: Create user groups if not exist
+      ansible.builtin.group:
+        name: "{{ item.groups }}"
+        state: present
+      loop:
+        - { name: "ram", groups: "sudo" }
+        - { name: "raj", groups: "developers" }
+
+    - name: Create users and add them to groups
+      user:
+        name: "{{ item.name }}"
+        groups: "{{ item.groups }}"
+        append: yes
+        shell: /bin/bash
+      loop: "{{ users }}"
+
+    - name: Set up SSH authorized keys for users
+      authorized_key:
+        user: "{{ item.name }}"
+        key: "{{ item.ssh_key }}"
+        state: present
+      loop: "{{ users }}"
+
+
+    - name: Ensure MFA is enforced in PAM
+      lineinfile:
+        path: /etc/pam.d/sshd
+        line: "auth required pam_google_authenticator.so nullok"
+        state: present
+
+    - name: Ensure SSHD is configured to use ChallengeResponseAuthentication
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^ChallengeResponseAuthentication'
+        line: "ChallengeResponseAuthentication yes"
+
+    - name: Restart SSH service
+      service:
+        name: ssh
+        state: restarted
+
