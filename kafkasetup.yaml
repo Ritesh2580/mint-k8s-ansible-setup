@@ -1,8 +1,72 @@
+
+# - name: Setup ZooKeeper
+#   hosts: kafka_servers
+#   become: yes
+#   roles:
+#     - zookeeper
+#     - kafka
 ---
-- name: Setup ZooKeeper
+- name: Apache Kafka kafka_2.13-3.1.0 playbook install Ubuntu
   hosts: kafka_servers
   become: yes
-  roles:
-    - zookeeper
-    - kafka
+  vars:
+    package_name: kafka
+    package_version: kafka_2.13-3.1.0
 
+  tasks:
+
+  - name: Install required dependencies
+    apt:
+      name: openjdk-11-jdk
+      state: present
+      update_cache: yes
+
+  - name: Create kafka user and data folders
+    shell: |
+      useradd -m -s /bin/bash kafka || true
+      mkdir -p /data/kafka
+      mkdir -p /data/zookeeper
+      echo {{ inventory_hostname }} | tail -c 2 > /data/zookeeper/myid
+      chown -R kafka:kafka /data/kafka*
+      chown -R kafka:kafka /data/zookeeper*
+
+  - name: Download Kafka
+    ansible.builtin.get_url:
+      url: "https://dlcdn.apache.org/kafka/3.9.0/kafka_2.13-3.9.0.tgz"
+      dest: "/opt/kafka_2.13-3.9.0.tgz"
+
+
+  - name: Extract Kafka binary
+    ansible.builtin.unarchive:
+      src: /opt/kafka_2.13-3.9.0.tgz
+      dest: /opt
+      owner: kafka
+      group: kafka
+      remote_src: yes
+
+  - name: Create symbolic link to folder kafka
+    shell: |
+      ln -sfn /opt/kafka_2.13-3.9.0 /opt/kafka
+      chown -R kafka:kafka /opt/kafka*
+
+  - name: Create Zookeeper system service
+    ansible.builtin.template:
+      src: zookeeper.service
+      dest: /etc/systemd/system/zookeeper.service
+      owner: root
+      group: root
+      mode: '0644'
+
+  - name: Create Kafka system service
+    ansible.builtin.template:
+      src: kafka.service
+      dest: /etc/systemd/system/kafka.service
+      owner: root
+      group: root
+      mode: '0644'
+
+  - name: Start and enable services (Zookeeper and Kafka)
+    shell: |
+      systemctl daemon-reload
+      systemctl enable --now zookeeper
+      systemctl enable --now kafka
