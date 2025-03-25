@@ -8,7 +8,7 @@
 10.0.147.103 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
 
 [mysql_servers]
-10.0.151.153 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+10.0.174.11 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/prod-mint-ssh-keys.pem
 
 [kafka_servers]
-10.0.155.43 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+10.0.167.9 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/prod-mint-ssh-keys.pem
