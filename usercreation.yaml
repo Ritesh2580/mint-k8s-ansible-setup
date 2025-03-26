@@ -22,9 +22,8 @@
       ansible.builtin.group:
         name: "{{ item.groups }}"
         state: present
-      loop:
-        - { name: "ram", groups: "sudo" }
-        - { name: "raj", groups: "developers" }
+      loop: "{{ user_groups }}"
+
 
     - name: Create users and add them to groups
       user:
