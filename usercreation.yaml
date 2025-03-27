@@ -23,11 +23,11 @@
         user_groups: "{{ users | map(attribute='groups') | flatten | unique }}"
 
 
-    - name: Create user groups if not exist
-      ansible.builtin.group:
-        name: "{{ item.groups }}"
-        state: present
-      loop: "{{ user_groups }}"
+    # - name: Create user groups if not exist
+    #   ansible.builtin.group:
+    #     name: "{{ item.groups }}"
+    #     state: present
+    #   loop: "{{ user_groups }}"
 
 
     - name: Create users and add them to groups
