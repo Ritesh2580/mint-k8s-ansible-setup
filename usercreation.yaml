@@ -20,7 +20,8 @@
 
     - name: Generate a list of unique user groups
       set_fact:
-         user_groups: "{{ users | map(attribute='groups') | unique }}"
+        user_groups: "{{ users | map(attribute='groups') | flatten | unique }}"
+
 
     - name: Create user groups if not exist
       ansible.builtin.group:
