@@ -57,6 +57,12 @@
         path: /etc/ssh/sshd_config
         regexp: '^ChallengeResponseAuthentication'
         line: "ChallengeResponseAuthentication yes"
+    
+    - name: Allow passwordless sudo for users in the sudo group
+      copy:
+        dest: "/etc/sudoers.d/passwordless_sudo"
+        content: "%sudo ALL=(ALL) NOPASSWD: ALL"
+        mode: '0440'
 
     - name: Restart SSH service
       service:
