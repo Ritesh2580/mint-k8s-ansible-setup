@@ -18,6 +18,10 @@
         name: libpam-google-authenticator
         state: present
 
+    - name: Generate a list of unique user groups
+      set_fact:
+         user_groups: "{{ users | map(attribute='groups') | unique }}"
+
     - name: Create user groups if not exist
       ansible.builtin.group:
         name: "{{ item.groups }}"
