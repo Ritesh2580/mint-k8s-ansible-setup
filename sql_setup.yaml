@@ -105,6 +105,32 @@
         port: 3306
         proto: tcp
       when: ansible_os_family == "Debian"
+    
+    - name: Ensure MySQL is bound to all interfaces for remote access
+      lineinfile:
+        path: /etc/mysql/mysql.conf.d/mysqld.cnf
+        regexp: '^bind-address'
+        line: "bind-address = 0.0.0.0"
+      notify: Restart MySQL
+
+    - name: Grant full remote access to mintuser
+      mysql_user:
+        name: "{{ mysql_remote_user }}"
+        password: "{{ mysql_remote_passwd }}"
+        host: "%"
+        priv: "*.*:ALL,GRANT"
+        state: present
+        login_user: root
+        login_password: "{{ mysql_root_passwd }}"
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+
+    - name: Flush MySQL privileges
+      mysql_query:
+        query: "FLUSH PRIVILEGES;"
+        login_user: root
+        login_password: "{{ mysql_root_passwd }}"
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+
 
   handlers:
     - name: Restart MySQL
