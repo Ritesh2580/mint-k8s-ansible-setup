@@ -3,13 +3,14 @@
   hosts: localhost
   become: yes
   vars:
+    # Replace placeholders with real usernames/keys via -e / group_vars / vault (never commit real keys)
     users:
-      - name: sai
+      - name: "{{ linux_admin_user | default('example_admin') }}"
         groups: sudo
-        ssh_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDezRKLWC7++uhRm0MzrcSb8W9UP/gGKUuL7gguWO7Obtc2JwooKN9wPf97o0DdOjICvnKy/Tq+t2zo7NVtYmOyoQzn9Gd2bY5oOZ2+Fp9Egveb3/ISIUBplcFU3d/qc0kWq/3WBs5eI5TnYiXvQHLD7L2VfucXDVz4H0xcEQkrxe0wbKcVmmyvggUdtHd4PGdWcOR6RE6WcthQKip4D9q5BY2C+VQmTj1s9QNXT1qtxFYx04gy5CVsdKXZWDaTqW3wiNl3URjSeaWIPKL4mlaCoIZxhdK5EeGCPsRv7nu79OJSeuyixuqfSAZeikjZ/BLzhAaPiymHThUiMwcMp7JJbgUsbCgZA+dWomfloVu6nrciZt5gL88RFZDp/+y3kdSSJbu2v6zVkb2NQHOz60JPpVESs5wucixNgkgnRAO2uR8a8i7O0RMVmL0TWiQ/MeHuZSqQUHizom8R0E7fNg4SgyQRVLv1JRLbvLXB3OOvmhnGvSiBncHTbzoBZC4vISk7mBrX20arn2erSSOJrrUiylx764nKBk/LmwIiPOD6eTcGZBPGTME6c7AH3/5vkRFXL6tUScmh8qfMRpDsC4GVbYMPDXfV+2EJdB9//wY0rT7kwZ9OdmYPF16x2Q0BWNYw88gSN+19MdVwLGHPSGxr1d+d9vewxCb6mzKHsHs97Q== maheswara.bachu@TM-maheswaraB"
-      # - name: raj
+        ssh_key: "{{ linux_admin_ssh_public_key | default('ssh-rsa CHANGE_ME_REPLACE_WITH_REAL_PUBLIC_KEY example_admin@example.com') }}"
+      # - name: example_developer
       #   groups: developers
-      #   ssh_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDH7ijRx8c/qHCGwWqogRaIo93+hmetG1VwJK3cc/rQqjNeBovLx8WXY3QTEZn92cvzqjdk5zaATq7pvC4zY8hZ/pLmUjr6bvg9Iuy8kQ9F0c/LjX9N/GeDvuiRhaAS6FxuprSk34JrlNTecNyvBmdr4OzOqbbDiNkd7SVaB4PdqXNZxZP4T9Ouj4Besqi2ShbVBGZSaL1eghRHCCnxd+b5fLaNSRmr66UT+N72XFPPGnCbDL6yWS2tK/3RXhBDBU2JDlwjMHcQqLfNzVF6ylYSw92axA9DM8vkrAjjQbforY3Gj22hOnSczJOB2DA/QtPuzlNQu0gk0L33QXp4g22+KeSWoQTGIDNfEURjxxxoQpi2qLh4ncezvBfxihSU0WSrZPN9xkKvq0F3iR8GKk3+n9krXnPqS3K5cK2RvyQI69CZUdwvYLUyDnMIHguAGTh1KMGr58AhREe2JBMjKVkS+zSWq2xvJ9FgmM86VdHrcOKhxW8QPw6m8REwBU8FihZWsjrHV1kjX/v+5Gprj/9kMlF2DGurMGiYh8q65KOZpahECA0PDq5xSgJ98/OYmiDRQbMRQvvhUVGakii62J2Is7lroddNQIRsLHhSN3HKNjIQCEG35dIP1qK/JD78MolQUnFL0PDl04nRCFYltmrDeXUyQ3m20XViMyq039Im/Q== maheswara.bachu@TM-maheswaraB"
+      #   ssh_key: "ssh-rsa CHANGE_ME_REPLACE_WITH_REAL_PUBLIC_KEY example_developer@example.com"
 
   tasks:
 

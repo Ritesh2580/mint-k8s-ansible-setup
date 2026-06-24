@@ -3,14 +3,15 @@
   hosts: mysql_servers
   become: yes
   vars:
-    mysql_root_passwd: "Automation@1234"
+    # Override via -e / group_vars / vault — do not commit real secrets
+    mysql_root_passwd: "{{ vault_mysql_root_passwd | default('CHANGE_ME_MYSQL_ROOT_PASSWORD') }}"
     mysql_version: "8.0.41"  # Adjust version as needed
     mysql_rm_anon_user: "y"
     mysql_disallow_root_remote_login: "n"
     mysql_rm_test_db: "y"
     mysql_bind_address: "0.0.0.0"
-    mysql_remote_user: "mintuser"
-    mysql_remote_passwd: "Automation@1234"
+    mysql_remote_user: "{{ mysql_app_user | default('app_remote_user') }}"
+    mysql_remote_passwd: "{{ vault_mysql_remote_passwd | default('CHANGE_ME_MYSQL_REMOTE_PASSWORD') }}"
     mysql_remote_host: "%"
   
   tasks:
@@ -113,7 +114,7 @@
         line: "bind-address = 0.0.0.0"
       notify: Restart MySQL
 
-    - name: Grant full remote access to mintuser
+    - name: Grant full remote access to application user
       mysql_user:
         name: "{{ mysql_remote_user }}"
         password: "{{ mysql_remote_passwd }}"

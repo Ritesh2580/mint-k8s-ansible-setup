@@ -34,14 +34,14 @@
     creates: node_joined.log
 
     # - name: TCP port 6443 on master is reachable from worker
-    #   #wait_for: "host={{ hostvars['10.0.157.88']['ansible_default_ipv4']['10.0.157.88'] }} port=6443 timeout=1"
+    #   #wait_for: "host={{ hostvars['master']['ansible_default_ipv4']['address'] }} port=6443 timeout=1"
     #   wait_for:
-    #     host: "{{ hostvars['10.0.157.88']['ansible_host'] | default('10.0.157.88') }}"
+    #     host: "{{ hostvars['master']['ansible_host'] | default('CHANGE_ME_MASTER_IP') }}"
     #     port: 6443
     #     timeout: 10
 
     # - name: join cluster
-    #   shell: "{{ hostvars['10.0.157.88'].join_command }} >> node_joined.log"
+    #   shell: "{{ hostvars['master'].join_command }} >> node_joined.log"
     #   args:
     #     chdir: /home/ubuntu
     #     creates: node_joined.log
