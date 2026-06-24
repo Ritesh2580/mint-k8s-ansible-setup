@@ -1,20 +1,23 @@
+# Replace host IPs, ansible_user, and key paths with your environment values.
+# Prefer ansible-vault or CI secrets for key material; do not commit real PEM paths/secrets.
+
 [mysql_servers]
-10.0.174.11 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/prod-mint-ssh-keys.pem
+X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
 
 [kafka_servers]
-10.0.167.9 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/prod-mint-ssh-keys.pem
+X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
 
 ; [master]
-; 10.0.149.142 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+; X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
 
 ; [workers]
-; 10.0.157.91 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+; X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
 
 ; [lb]
-; 10.0.147.103 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+; X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
 
 ; [mysql_servers]
-; 10.0.151.153 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+; X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
 
 ; [kafka_servers]
-; 10.0.155.43 ansible_user=ubuntu ansible_ssh_private_key_file=/home/ubuntu/mint-uat-bastion-host.pem
+; X.X.X.X ansible_user=CHANGE_ME_SSH_USER ansible_ssh_private_key_file=/path/to/CHANGE_ME_SSH_PRIVATE_KEY.pem
